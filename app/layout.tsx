@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <div data-site-chrome><WhatsAppButton /></div>
+        <Analytics />
       </body>
     </html>
   )
