@@ -1,24 +1,57 @@
 @import "tailwindcss";
 
-:root {
-  --background: #F4F1EA;
-  --foreground: #1B2A4A;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-gold: #C9A84C;
+@theme {
   --color-navy: #1B2A4A;
   --color-forest: #1A5C2A;
+  --color-gold: #C9A84C;
+  --color-gold-text: #866A1D;
   --color-cream: #F4F1EA;
-  --color-darkgreen: #0D210D;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-deep: #0D1F0F;
+  --color-darkgreen: #0D1F0F;
+  --color-ink: #1A1A1A;
+  --color-muted: #555555;
+  --font-display: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --breakpoint-xs: 22.5rem;
 }
 
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 640px) { body { font-size: 1.125rem; } }
+
+/* Keyboard focus: always visible */
+:focus-visible { outline: 3px solid var(--color-navy); outline-offset: 3px; border-radius: 6px; }
+.on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-gold); }
+
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--color-navy); color: #fff; padding: .75rem 1.25rem; border-radius: 9999px; font-weight: 600; transition: top .2s; }
+.skip-link:focus { top: 1rem; }
+
+/* Fade-and-lift on scroll. Content is visible without JavaScript. */
+.reveal { transition: opacity .6s ease, transform .6s ease; }
+.reveal-hidden { opacity: 0; transform: translateY(14px); }
+
+/* Loading placeholders */
+.skeleton { background: linear-gradient(90deg, #E9E3D0 25%, #F4F1EA 50%, #E9E3D0 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Form fields: 44px tall, clear border, visible error state */
+.input { display: block; width: 100%; min-height: 2.75rem; border-radius: .75rem; border: 1px solid #A9A187; background: #fff; padding: .65rem 1rem; font-size: 1rem; color: var(--color-ink); }
+.input::placeholder { color: #6B6B6B; }
+.input[aria-invalid="true"] { border: 2px solid #B42318; }
+.field-error { margin-top: .35rem; font-size: .95rem; font-weight: 600; color: #B42318; }
+
+/* TEMPORARY: pages built earlier ask for Cambria directly. Android has no Cambria, so use the self-hosted serif instead. Removed when those pages are rebuilt in later stages. */
+[class*="font-[Cambria"] { font-family: var(--font-display) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
