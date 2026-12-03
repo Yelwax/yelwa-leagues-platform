@@ -19,6 +19,7 @@ async function Content() {
         <Link href="/app/calendar" className={btn}>Calendar</Link>
         <Link href="/app/chat" className={btn}>Community chat</Link>
         <Link href="/admin/reports" className={btn}>Reports</Link>
+        <Link href="/admin/funnel" className={btn}>Funnel</Link>
         {p?.role === 'owner' && <Link href="/admin/people" className={btn}>People and roles</Link>}
       </div>
       <LogoutButton />

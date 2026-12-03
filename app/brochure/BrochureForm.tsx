@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { stageOptions } from '@/components/StageSelector'
 import { btn } from '@/lib/ui'
 
 const input = 'mt-1 w-full rounded border border-navy/30 bg-white px-3 py-2 text-base'
@@ -8,6 +10,9 @@ const input = 'mt-1 w-full rounded border border-navy/30 bg-white px-3 py-2 text
 export default function BrochureForm() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
+  const params = useSearchParams()
+  const told = stageOptions.find((s) => s.id === params.get('stage'))
+  const note = params.get('challenge')
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -49,6 +54,13 @@ export default function BrochureForm() {
 
   return (
     <form onSubmit={onSubmit} className="mt-8 space-y-5">
+      {(told || note) && (
+        <div className="rounded-2xl border border-[#E3DCC8] bg-white p-4 text-base">
+          <p className="font-semibold text-navy">You told us{told ? `: ${told.label}` : ''}</p>
+          {note && <p className="mt-1 text-muted">“{note}”</p>}
+          <Link href="/#stage" className="mt-2 inline-block font-semibold text-navy underline underline-offset-4">Change this</Link>
+        </div>
+      )}
       <label className="block font-semibold text-navy">Full name
         <input name="fullName" required minLength={2} maxLength={100} autoComplete="name" className={input} />
       </label>

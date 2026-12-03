@@ -1,14 +1,22 @@
-import Link from 'next/link'
+import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Section from '@/components/ui/Section'
+import Reveal from '@/components/ui/Reveal'
+import Peaks from '@/components/Peaks'
 import StageSelector from '@/components/StageSelector'
-import { h1, h2, btn } from '@/lib/ui'
-import { site } from '@/lib/site'
+import PhasePath from '@/components/PhasePath'
 import { team } from '@/lib/team'
+import { site } from '@/lib/site'
 
-const phases = [
-  ['Incubation', 'border-forest', 'text-forest', 'sm:min-h-[11rem]', 'The foundation. How business really works, how to read your numbers, and how to build on what you already have.'],
-  ['Momentum', 'border-gold', 'text-[#8a6a14]', 'sm:min-h-[13.5rem]', 'Hands-on work on your own business, with a mentor beside you.'],
-  ['Acceleration', 'border-navy', 'text-navy', 'sm:min-h-[16rem]', 'Scaling, pitching and investor access, for businesses ready for the next level.'],
+const h2 = 'font-display text-[clamp(1.75rem,3vw+.75rem,2.75rem)] font-bold leading-tight'
+
+const audience = [
+  ['Business owners and professionals', 'Side hustlers, small business owners and people starting something.'],
+  ['Students and young builders', '12 and above. Parent or guardian consent for under 18s.'],
+  ['Organizations', 'Training staff in business thinking, marketing and productivity.'],
 ]
+const learning = ['Weekly masterclasses', 'Business 101 curriculum', 'Resource library', 'Podcast and audio', 'Case studies and assignments']
+const growth = ['Accountability pods', 'Mentor access (Momentum and up)', 'Networking evenings', 'Bootcamps and expos', 'Pitch days (Acceleration)']
 
 const faqs = [
   ['Is this for me?', 'If you’re a serious Nigerian business owner or founder, or you’re ready to build something of your own, yes. If you have an idea, a young business or one that’s stuck, there’s a place for you to start. And if you’re simply curious about business and want to learn it for its own sake, you’re welcome here too. Curiosity is often where it begins, and as you learn, you’ll see for yourself where you want to take part.'],
@@ -20,98 +28,123 @@ const faqs = [
   ['Do I need to have a business already?', 'No. If you have an idea, Incubation is where you begin. If you already run something, we’ll point you to the phase that fits.'],
 ]
 
+function Marker({ children, onDark = false }: { children: string; onDark?: boolean }) {
+  return <p className={`flex items-center gap-2 text-base font-semibold ${onDark ? 'text-gold' : 'text-gold-text'}`}><Peaks onDark={onDark} className="h-4 w-auto" />{children}</p>
+}
+const Tick = () => <svg viewBox="0 0 20 20" className="mt-1.5 h-5 w-5 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>
+
 export default function Home() {
   const founder = team[0]
   const photo = founder.photo || site.founderPhoto
   return (
     <>
-      <style>{'@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-40px,30px,0)}}.glow{animation:drift 16s ease-in-out infinite alternate}@media (prefers-reduced-motion:reduce){.glow{animation:none}}'}</style>
-
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#F4F1EA,#EDE6D3)]">
-        <div aria-hidden="true" className="glow pointer-events-none absolute -right-32 -top-32 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(201,168,76,0.5),transparent_65%)]" />
-        <div aria-hidden="true" className="glow pointer-events-none absolute -bottom-40 -left-32 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(26,92,42,0.22),transparent_65%)]" />
-        <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-16 sm:pt-24">
-          <h1 className={`${h1} max-w-3xl sm:text-6xl`}>Most Nigerians build businesses to survive.</h1>
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed sm:text-2xl">
-            Yelwa Leagues gives serious Nigerian business owners the skills, systems and mentorship to build businesses that scale.
-          </p>
-          <div className="mt-8"><Link href="/how-it-works" className={btn}>See how Yelwa Leagues works</Link></div>
+      {/* 1. Hero (dark) */}
+      <section className="on-dark relative overflow-hidden bg-deep text-cream">
+        <Peaks onDark className="pointer-events-none absolute -bottom-6 -right-10 h-[26rem] w-auto opacity-[0.07] md:h-[34rem]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(201,168,76,0.18),transparent_65%)]" />
+        <div className="relative mx-auto max-w-[1200px] px-6 py-20 md:py-32">
+          <h1 className="max-w-3xl font-display text-[clamp(2.25rem,5vw+1rem,4rem)] font-bold leading-[1.1] text-white">Most Nigerians build businesses to survive.</h1>
+          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-cream/90 md:text-2xl">Yelwa Leagues gives serious Nigerian business owners the skills, systems and mentorship to build businesses that scale.</p>
+          <div className="mt-10"><Button href="/how-it-works" variant="onDark">See how Yelwa Leagues works</Button></div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-5 py-10">
-        <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
-          <h2 className={h2}>Where is your business today?</h2>
-          <p className="mt-2 max-w-xl leading-relaxed">Tell us where you are and what’s slowing you down. We’ll point you to the right place to start.</p>
+      {/* 2. Stage selector (light) */}
+      <Section>
+        <Reveal>
+          <h2 className={`${h2} text-navy`}>Where is your business today?</h2>
+          <p className="mt-3 max-w-xl text-muted">Tell us where you are and what’s slowing you down. We’ll point you to the right place to start.</p>
           <StageSelector />
-        </div>
-      </section>
+        </Reveal>
+      </Section>
 
-      <section className="mx-auto max-w-5xl px-5 py-10">
-        <h2 className={h2}>Three phases, one path</h2>
-        <svg viewBox="0 0 300 190" role="img" aria-label="Three ascending peaks: Incubation, Momentum, Acceleration" className="mt-6 w-full max-w-md">
-          <defs>
-            <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2C8A44" /><stop offset="1" stopColor="#1A5C2A" /></linearGradient>
-            <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E3C877" /><stop offset="1" stopColor="#C9A84C" /></linearGradient>
-            <linearGradient id="gn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#34497A" /><stop offset="1" stopColor="#1B2A4A" /></linearGradient>
-          </defs>
-          <polygon points="5,150 65,85 125,150" fill="url(#gf)" />
-          <polygon points="100,150 165,55 230,150" fill="url(#gg)" />
-          <polygon points="195,150 255,15 315,150" fill="url(#gn)" />
-          <line x1="0" y1="150" x2="300" y2="150" stroke="#1B2A4A" strokeWidth="1.5" />
-          <text x="65" y="172" textAnchor="middle" fontSize="11" fill="#1B2A4A">Incubation</text>
-          <text x="165" y="172" textAnchor="middle" fontSize="11" fill="#1B2A4A">Momentum</text>
-          <text x="255" y="172" textAnchor="middle" fontSize="11" fill="#1B2A4A">Acceleration</text>
-        </svg>
-        <div className="mt-6 grid items-end gap-4 sm:grid-cols-3">
-          {phases.map(([name, border, color, height, text]) => (
-            <div key={name} className={`rounded-3xl border-t-4 bg-white p-5 shadow-sm ring-1 ring-navy/5 ${border} ${height}`}>
-              <h3 className={`text-lg font-bold ${color}`}>{name}</h3>
-              <p className="mt-1 leading-relaxed">{text}</p>
+      {/* 3. Three phases (white) */}
+      <Section tone="white">
+        <Reveal>
+          <h2 className={`${h2} text-navy`}>Three phases, one path</h2>
+          <PhasePath />
+          <div className="mt-8"><Button href="/programs" variant="text">See the programs</Button></div>
+        </Reveal>
+      </Section>
+
+      {/* 4. Who it's for (light) */}
+      <Section>
+        <Reveal>
+          <Marker>Who it’s for</Marker>
+          <h2 className={`${h2} mt-3 text-navy`}>Anyone serious about building.</h2>
+          <p className="mt-3 max-w-xl text-muted">No degree or experience needed. Just the seriousness to show up and apply what you learn.</p>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {audience.map(([t, d]) => (
+              <Card key={t}><h3 className="font-display text-xl font-bold text-navy">{t}</h3><p className="mt-2 text-ink">{d}</p></Card>
+            ))}
+          </div>
+          <p className="mt-8 font-medium text-navy">Curious about business? You’re welcome too.</p>
+        </Reveal>
+      </Section>
+
+      {/* 5. What you get (dark) */}
+      <Section tone="dark">
+        <Reveal>
+          <Marker onDark>What you get</Marker>
+          <h2 className={`${h2} mt-3 text-white`}>More than classes. A complete system.</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {[['Learning', learning], ['Community and growth', growth]].map(([title, items]) => (
+              <div key={title as string} className="rounded-2xl border border-white/15 bg-white/5 p-6">
+                <h3 className="font-display text-2xl font-bold text-gold">{title as string}</h3>
+                <ul className="mt-4 space-y-3">{(items as string[]).map((i) => <li key={i} className="flex gap-3"><Tick /><span>{i}</span></li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* 6. Founder card (light) */}
+      <Section>
+        <Reveal>
+          <Card elevated className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
+            {photo
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={photo} alt={founder.name} width={96} height={96} loading="lazy" className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-gold/50" />
+              : <div aria-hidden="true" className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-navy font-display text-3xl font-bold text-gold ring-4 ring-gold/50">MIA</div>}
+            <div>
+              <h2 className="font-display text-2xl font-bold text-navy">{founder.name}</h2>
+              <p className="font-semibold text-forest">{founder.role}</p>
+              <p className="mt-3 max-w-2xl">Muhammad leads the live sessions and built the curriculum around real Nigerian businesses, real customers and real challenges. He started Yelwa Leagues because too many talented Nigerians with good ideas never get to actualise or scale them, a bottleneck he knows first-hand.</p>
+              <div className="mt-3"><Button href="/team" variant="text">Meet the team</Button></div>
             </div>
-          ))}
-        </div>
-        <Link href="/programs" className="mt-6 inline-block font-semibold text-navy underline">See the programs</Link>
-      </section>
+          </Card>
+        </Reveal>
+      </Section>
 
-      <section className="mx-auto max-w-5xl px-5 py-6">
-        <div className="flex flex-col items-start gap-5 rounded-3xl bg-[linear-gradient(135deg,#1B2A4A,#0D210D)] p-6 text-cream shadow-lg sm:flex-row sm:items-center sm:p-8">
-          {photo
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={photo} alt={founder.name} className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-gold/50" />
-            : <div aria-hidden="true" className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-gold/20 font-[Cambria,Georgia,serif] text-3xl font-bold text-gold ring-4 ring-gold/50">MIA</div>}
-          <div>
-            <h2 className="font-[Cambria,Georgia,serif] text-2xl font-bold text-gold">{founder.name}</h2>
-            <p className="text-sm font-semibold text-cream/80">{founder.role}</p>
-            <p className="mt-3 max-w-xl leading-relaxed">Muhammad leads the live sessions and built the curriculum around real Nigerian businesses, real customers and real challenges. He started Yelwa Leagues because too many talented Nigerians with good ideas never get to actualise or scale them, a bottleneck he knows first-hand.</p>
-            <Link href="/team" className="mt-4 inline-block font-semibold text-gold underline">Meet the team</Link>
+      {/* 7. FAQ (white). Every answer is in the page. */}
+      <Section tone="white">
+        <div className="mx-auto max-w-3xl">
+          <h2 className={`${h2} text-navy`}>Questions people ask</h2>
+          <div className="mt-8 divide-y divide-[#E3DCC8] border-y border-[#E3DCC8]">
+            {faqs.map(([q, a]) => (
+              <details key={q} name="faq" className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7.5l6 6 6-6" /></svg>
+                </summary>
+                <p className="pb-5 pr-9 text-ink">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
-      </section>
+      </Section>
 
-      <section className="mx-auto max-w-3xl px-5 py-12">
-        <h2 className={h2}>Questions people ask</h2>
-        <div className="mt-4 space-y-3">
-          {faqs.map(([q, a]) => (
-            <details key={q} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-navy/5">
-              <summary className="cursor-pointer font-semibold text-navy">{q}</summary>
-              <p className="mt-2 leading-relaxed">{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden bg-[linear-gradient(135deg,#1A5C2A,#0D210D)] text-cream">
-        <div aria-hidden="true" className="glow pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(201,168,76,0.4),transparent_65%)]" />
-        <div className="relative mx-auto max-w-5xl px-5 py-14">
-          <h2 className="font-[Cambria,Georgia,serif] text-3xl font-bold text-gold">Joining is a conversation, not a checkout</h2>
-          <p className="mt-3 max-w-xl leading-relaxed">You read the brochure, fill in a short form, and talk with us before anything else happens, so we can place you in the right pod.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-5">
-            <Link href="/brochure" className={btn}>Get the brochure</Link>
-            <Link href="/how-it-works" className="font-semibold text-gold underline">See how joining works</Link>
+      {/* 8. Closing call to action (dark) */}
+      <Section tone="dark">
+        <Reveal>
+          <h2 className={`${h2} max-w-2xl text-gold`}>Joining is a conversation, not a checkout</h2>
+          <p className="mt-4 max-w-xl text-lg text-cream/90">You read the brochure, fill in a short form, and talk with us before anything else happens, so we can place you in the right pod.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-6">
+            <Button href="/brochure" variant="onDark">Get the brochure</Button>
+            <Button href="/how-it-works" variant="textOnDark">See how joining works</Button>
           </div>
-        </div>
-      </section>
+        </Reveal>
+      </Section>
     </>
   )
 }

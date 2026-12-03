@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { h1, btn } from '@/lib/ui'
+import TrackView from '@/components/TrackView'
 
 export const metadata = { title: 'How joining works | Yelwa Leagues' }
 
@@ -14,6 +15,7 @@ const steps = [
 export default function HowItWorks() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+      <TrackView name="how_it_works_viewed" />
       <h1 className={h1}>How joining works</h1>
       <p className="mt-4 text-lg leading-relaxed">Joining Yelwa Leagues is a conversation, not a checkout. The process takes a week or two, and that is deliberate. We want to know who is joining, understand where your business is today, and place you where you will do well. Here is exactly what to expect.</p>
       <ol className="mt-8 space-y-4">
