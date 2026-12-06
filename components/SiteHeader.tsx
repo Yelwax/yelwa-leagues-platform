@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import Logo from '@/components/Logo'
 import Button from '@/components/ui/Button'
 
 const links = [
@@ -51,7 +51,7 @@ export default function SiteHeader() {
       <header data-site-chrome className={`sticky top-0 z-50 transition-colors duration-300 ${scrolled ? 'border-b border-[#E3DCC8] bg-cream/85 backdrop-blur-md' : 'border-b border-transparent bg-cream'}`}>
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-6 lg:h-20">
           <Link href="/" aria-label="Yelwa Leagues, home" className="flex items-center">
-            <Image src="/logo.png" alt="Yelwa Leagues" width={150} height={45} priority className="h-10 w-auto" />
+            <Logo />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
             {links.map(([label, href]) => <Link key={href} href={href} className="font-medium text-navy hover:underline hover:underline-offset-4">{label}</Link>)}
@@ -66,7 +66,7 @@ export default function SiteHeader() {
       <div id="mobile-menu" ref={sheet} data-site-chrome role="dialog" aria-modal="true" aria-label="Menu" inert={!open}
         className={`on-dark fixed inset-0 z-[60] flex flex-col bg-deep text-cream transition duration-300 lg:hidden ${open ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0'}`}>
         <div className="flex h-16 items-center justify-between px-6">
-          <span className="font-display text-xl font-bold text-gold">Yelwa Leagues</span>
+          <Logo onDark />
           <button type="button" aria-label="Close menu" onClick={close} className="flex h-11 w-11 items-center justify-center rounded-full text-cream">
             <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>

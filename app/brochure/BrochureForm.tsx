@@ -2,85 +2,96 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import Button from '@/components/ui/Button'
+import Field from '@/components/ui/Field'
 import { stageOptions } from '@/components/StageSelector'
-import { btn } from '@/lib/ui'
 
-const input = 'mt-1 w-full rounded border border-navy/30 bg-white px-3 py-2 text-base'
+type Values = { fullName: string; email: string; whatsapp: string; consent: boolean; company: string }
+type Errors = Partial<Record<'fullName' | 'email' | 'whatsapp' | 'consent', string>>
+
+const emailOk = (v: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())
+const waOk = (v: string) => /^(?:\+?234|0)[789][01]\d{8}$/.test(v.replace(/[\s-]/g, ''))
+
+function check(v: Values): Errors {
+  const e: Errors = {}
+  if (v.fullName.trim().length < 2) e.fullName = 'Please enter your full name.'
+  if (!emailOk(v.email)) e.email = 'Please enter a full email address, like name@example.com.'
+  if (!waOk(v.whatsapp)) e.whatsapp = 'Please enter a Nigerian WhatsApp number, like 08012345678.'
+  if (!v.consent) e.consent = 'Please tick the box so we know you are happy to hear from us.'
+  return e
+}
 
 export default function BrochureForm() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
-  const [error, setError] = useState('')
   const params = useSearchParams()
   const told = stageOptions.find((s) => s.id === params.get('stage'))
   const note = params.get('challenge')
+  const [v, setV] = useState<Values>({ fullName: '', email: '', whatsapp: '', consent: false, company: '' })
+  const [errors, setErrors] = useState<Errors>({})
+  const [serverError, setServerError] = useState('')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const set = (k: keyof Values, val: string | boolean) => setV((p) => ({ ...p, [k]: val }))
+  const blur = (k: keyof Errors) => setErrors((p) => ({ ...p, [k]: check(v)[k] }))
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
-    setError('')
-    const f = new FormData(e.currentTarget)
-    const q = new URLSearchParams(window.location.search)
+    setServerError('')
+    const found = check(v)
+    setErrors(found)
+    const first = (['fullName', 'email', 'whatsapp', 'consent'] as const).find((k) => found[k])
+    if (first) { document.getElementById(first)?.focus(); return }
     setStatus('sending')
     try {
       const res = await fetch('/api/brochure', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: f.get('fullName'),
-          email: f.get('email'),
-          whatsapp: f.get('whatsapp'),
-          company: f.get('company'),
-          stage: q.get('stage') ?? '',
-          challenge: q.get('challenge') ?? '',
-          consent: f.get('consent') === 'on',
-        }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...v, stage: params.get('stage') ?? '', challenge: note ?? '' }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
       setStatus('done')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      setServerError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
       setStatus('idle')
     }
   }
 
   if (status === 'done') {
     return (
-      <div className="mt-8 border-l-4 border-gold bg-white p-5">
-        <p className="text-lg font-bold text-navy">Thank you. Your brochure is ready.</p>
-        <a href="/brochure.pdf" download className={`${btn} mt-4`}>Download the brochure</a>
+      <div role="status">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-white"><svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg></span>
+        <h2 className="mt-4 font-display text-3xl font-bold text-navy">Thank you. Your brochure is ready.</h2>
+        <div className="mt-5"><a href="/brochure.pdf" download className="inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-6 py-3 font-semibold text-white transition hover:bg-[#24375F] active:scale-[0.98]">Download the brochure</a></div>
+        <div className="mt-8 rounded-2xl bg-cream p-5">
+          <p className="font-semibold text-navy">Your next step</p>
+          <p className="mt-1">Create your account. Your application starts there, and then you complete the intake form, which takes about 10 minutes.</p>
+          <div className="mt-4"><Button href="/signup" variant="secondary">Create your account</Button></div>
+        </div>
       </div>
     )
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-5">
+    <form onSubmit={submit} noValidate className="space-y-5">
       {(told || note) && (
-        <div className="rounded-2xl border border-[#E3DCC8] bg-white p-4 text-base">
+        <div className="rounded-2xl bg-cream p-4 text-base">
           <p className="font-semibold text-navy">You told us{told ? `: ${told.label}` : ''}</p>
           {note && <p className="mt-1 text-muted">“{note}”</p>}
           <Link href="/#stage" className="mt-2 inline-block font-semibold text-navy underline underline-offset-4">Change this</Link>
         </div>
       )}
-      <label className="block font-semibold text-navy">Full name
-        <input name="fullName" required minLength={2} maxLength={100} autoComplete="name" className={input} />
-      </label>
-      <label className="block font-semibold text-navy">Email
-        <input name="email" type="email" required autoComplete="email" className={input} />
-      </label>
-      <label className="block font-semibold text-navy">WhatsApp number
-        <input name="whatsapp" type="tel" required placeholder="08012345678" autoComplete="tel" className={input} />
-      </label>
-      <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}>
-        <label>Company<input name="company" tabIndex={-1} autoComplete="off" /></label>
+      <Field name="fullName" label="Full name" autoComplete="name" value={v.fullName} onChange={(e) => set('fullName', e.target.value)} onBlur={() => blur('fullName')} error={errors.fullName} required />
+      <Field name="email" type="email" label="Email" autoComplete="email" value={v.email} onChange={(e) => set('email', e.target.value)} onBlur={() => blur('email')} error={errors.email} required />
+      <Field name="whatsapp" type="tel" inputMode="tel" label="WhatsApp number" hint="So we can reply quickly." placeholder="08012345678" autoComplete="tel" value={v.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} onBlur={() => blur('whatsapp')} error={errors.whatsapp} required />
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}><label>Company<input tabIndex={-1} autoComplete="off" value={v.company} onChange={(e) => set('company', e.target.value)} /></label></div>
+      <div>
+        <label className="flex items-start gap-3">
+          <input id="consent" type="checkbox" checked={v.consent} onChange={(e) => set('consent', e.target.checked)} aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? 'consent-msg' : undefined} className="mt-1 h-6 w-6 shrink-0 accent-[#1B2A4A]" />
+          <span>I agree to be contacted by Yelwa Leagues about my enquiry, as described in the <Link href="/privacy" className="font-semibold text-navy underline underline-offset-4">Privacy Policy</Link>.</span>
+        </label>
+        {errors.consent && <p id="consent-msg" className="field-error">{errors.consent}</p>}
       </div>
-      <label className="flex items-start gap-3">
-        <input name="consent" type="checkbox" required className="mt-1 h-5 w-5" />
-        <span>I agree to be contacted by Yelwa Leagues about my enquiry, as described in the <Link href="/privacy" className="underline">Privacy Policy</Link>.</span>
-      </label>
-      {error && <p role="alert" className="font-semibold text-red-700">{error}</p>}
-      <button type="submit" disabled={status === 'sending'} className={`${btn} disabled:opacity-60`}>
-        {status === 'sending' ? 'Sending...' : 'Get the brochure'}
-      </button>
+      {serverError && <p role="alert" className="field-error">{serverError}</p>}
+      <Button type="submit" loading={status === 'sending'}>Get the brochure</Button>
     </form>
   )
 }
